@@ -38,8 +38,7 @@ The bootstrap script will automatically:
 │   ├── kitty/       # Kitty terminal config
 │   ├── starship/    # Starship prompt config
 │   ├── yazi/        # Yazi file manager config
-│   ├── btop/        # Btop system monitor config
-│   └── neofetch/    # Neofetch config
+│   └── btop/        # Btop system monitor config
 ├── Brewfile         # Homebrew packages snapshot
 ├── bootstrap.sh     # Setup script for fresh install
 └── README.md
@@ -69,7 +68,6 @@ stow -D .
 | `starship` | Starship cross-shell prompt |
 | `yazi` | Yazi terminal file manager |
 | `btop` | Btop++ system resource monitor |
-| `neofetch` | Neofetch system info display |
 
 ---
 

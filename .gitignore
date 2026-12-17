@@ -2,7 +2,7 @@
 .config/StardewValley
 
 # fish runtime (optional, comment if you want to track it)
-.config/fish_variables
+.config/fish/fish_variables
 
 # cache / temp
 *.log

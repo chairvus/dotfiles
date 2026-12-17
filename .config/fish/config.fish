@@ -79,8 +79,7 @@ function ff
         return 1
     end
 
-    set -l picker (eval $FZF_DEFAULT_COMMAND | fzf $FZF_DEFAULT_OPTS \
-        --prompt='files> ' --preview "$FZF_PREVIEW_COMMAND")
+    set -l picker (eval $FZF_DEFAULT_COMMAND | fzf --prompt='files> ' --preview "$FZF_PREVIEW_COMMAND")
 
     test -n "$picker"; and $EDITOR "$picker"
 end
@@ -97,7 +96,7 @@ function fdd
         set -l list_cmd 'find -L . -type d 2>/dev/null'
     end
 
-    set -l dest (eval $list_cmd | fzf $FZF_DEFAULT_OPTS --prompt='dirs> ')
+    set -l dest (eval $list_cmd | fzf --prompt='dirs> ')
     test -n "$dest"; and cd "$dest"
 end
 
@@ -107,15 +106,18 @@ function fg
         return 1
     end
 
+    set -l preview_cmd 'head -n 200 {1}'
+    if type -q bat
+        set preview_cmd 'bat --color=always --style=plain --line-range=:200 {1}'
+    end
+
     set -l result (rg --line-number --no-heading --hidden --smart-case \
-        --glob '!*.git/*' $argv | \
-        fzf $FZF_DEFAULT_OPTS --prompt='grep> ' \
-        --preview 'bat --color=always --style=plain --line-range=:200 {1}')
+        --glob '!.git/*' $argv | \
+        fzf --prompt='grep> ' --preview "$preview_cmd")
 
     if test -n "$result"
-        set -l file (echo $result | cut -d: -f1)
-        set -l line (echo $result | cut -d: -f2)
-        $EDITOR "+$line" "$file"
+        set -l parts (string split -m 2 ':' -- $result)
+        $EDITOR "+$parts[2]" "$parts[1]"
     end
 end
 
@@ -134,16 +136,14 @@ function __fzf_history_search
         return
     end
 
-    set -l chosen (history | fzf $FZF_CTRL_R_OPTS)
+    set -l fzf_opts --sort --height 40% --reverse --prompt='history> '
+    set -l chosen (history | fzf $fzf_opts)
     test -n "$chosen"; and commandline -r -- "$chosen"
 end
 
 # -------------------------------------------------
 # 7) Aliases / abbreviations
 # -------------------------------------------------
-abbr -a ll 'ls -lah'
-abbr -a la 'ls -A'
-
 abbr -a gs 'git status -sb'
 abbr -a ga 'git add -A'
 abbr -a gc 'git commit'
@@ -171,7 +171,13 @@ end
 # -------------------------------------------------
 function __auto_venv --on-variable PWD
     if test -f .venv/bin/activate.fish
-        source .venv/bin/activate.fish ^/dev/null
+        source .venv/bin/activate.fish 2>/dev/null
+        set -g __auto_venv_root "$PWD"
+    else if set -q __auto_venv_root; and test "$PWD" != "$__auto_venv_root"; and not string match -q -- "$__auto_venv_root/*" "$PWD"
+        if functions -q deactivate
+            deactivate
+        end
+        set -e __auto_venv_root
     end
 end
 
@@ -179,13 +185,15 @@ abbr -a fmt 'black . && ruff check --fix .'
 abbr -a typecheck pyright
 
 # -------------------------------------------------
-# 10) Right prompt (exit code)
+# 10) Right prompt (fallback if Starship is absent)
 # -------------------------------------------------
-function fish_right_prompt
-    if test $status -ne 0
-        set_color red
-        echo "✖ $status"
-        set_color normal
+if not type -q starship
+    function fish_right_prompt
+        if test $status -ne 0
+            set_color red
+            echo "✖ $status"
+            set_color normal
+        end
     end
 end
 
@@ -205,10 +213,10 @@ if type -q eza
     alias la="eza -lah --group-directories-first"
     alias lg="eza -lh --git"
     alias lt="eza --tree --level=2"
+else
+    abbr -a ll 'ls -lah'
+    abbr -a la 'ls -A'
 end
-
-# Added by Antigravity
-fish_add_path /Users/artha/.antigravity/antigravity/bin
 
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
@@ -223,8 +231,14 @@ else
 end
 # <<< conda initialize <<<
 function yazi
-    kitty @ action goto_layout stack
-    sleep 0.3
-    PATH=/opt/homebrew/bin:$PATH command yazi $argv
-    kitty @ action goto_layout fat
+    set -l in_kitty 0
+    if set -q KITTY_WINDOW_ID; and type -q kitty
+        set in_kitty 1
+        kitty @ action goto_layout stack 2>/dev/null
+        sleep 0.3
+    end
+    command yazi $argv
+    if test $in_kitty -eq 1
+        kitty @ action goto_layout fat 2>/dev/null
+    end
 end

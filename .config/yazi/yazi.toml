@@ -37,6 +37,11 @@ image_protocol  = "kitty"
 # =========================
 [opener]
 
+# EDIT
+edit = [
+  { run = '${EDITOR:-hx} "$@"', desc = "$EDITOR", block = true, for = "unix" },
+]
+
 # PLAY
 play = [
   { run = "open %s", desc = "Play", for = "macos" },
