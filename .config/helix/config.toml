@@ -34,6 +34,8 @@ enable = true
 [keys.insert]
 C-space = "completion"
 A-s = "signature_help"
+C-s = [":w"]
+C-q = [":q!"]
 
 # ---------- NORMAL MODE ----------
 [keys.normal]
@@ -46,11 +48,11 @@ C-D = ["extend_to_line_bounds", "yank_to_clipboard", "delete_selection"]
 # comment
 "C-/" = ["toggle_comments"]
 # Save & Quit
+q = [":q"]
 C-s = [":w"]
 C-q = [":q!"]
 # Format manual
 F = [":format"]
-# ✅ q dihapus dari :q — pakai C-q atau ZQ agar macro recording tetap bisa dipakai
 
 # ---------- SELECT MODE ----------
 [keys.select]
@@ -59,3 +61,4 @@ C-a = ["select_all"]
 "C-S-down" = ["extend_to_line_bounds", "yank", "paste_after", "collapse_selection"]
 "C-S-up"   = ["extend_to_line_bounds", "yank", "paste_before", "collapse_selection"]
 C-s = [":w"]
+C-q = [":q!"]
