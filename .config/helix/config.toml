@@ -24,8 +24,8 @@ display-progress-messages = false   # sembunyikan loading bar LSP
 display-inlay-hints = true
 
 [editor.inline-diagnostics]
-cursor-line = "warning"             # error/warning hanya muncul di baris kursor
-other-lines = "disable"             # baris lain bersih total
+cursor-line = "warning"             # warning/error muncul di baris kursor
+other-lines = "error"               # error tetap muncul inline di baris lain
 
 [editor.soft-wrap]
 enable = true
